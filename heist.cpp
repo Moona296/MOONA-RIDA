@@ -6,9 +6,37 @@ void switchSection(const char* colorCmd) {
     system(colorCmd);
 }
 
+// Custom string-to-integer conversion without atoi
+int stringToInt(const string& text) {
+    int result = 0;
+    int sign = 1;
+    size_t i = 0;
+    while (i < text.size() && (text[i] == ' ' || text[i] == '\t' || text[i] == '\r')) {
+        ++i;
+    }
+    if (i < text.size() && (text[i] == '-' || text[i] == '+')) {
+        if (text[i] == '-') sign = -1;
+        ++i;
+    }
+    while (i < text.size() && text[i] >= '0' && text[i] <= '9') {
+        result = result * 10 + (text[i] - '0');
+        ++i;
+    }
+    return result * sign;
+}
+
+// Custom uppercase conversion without cctype
+char toUpperChar(char ch) {
+    if (ch >= 'a' && ch <= 'z') {
+        return ch - ('a' - 'A');
+    }
+    return ch;
+}
+
 // Initializes base character attributes
 Character::Character(const string& n, const string& r, const string& nat)
-    : charactername(n), characterrole(r), nationality(nat), isculprit(false) {}
+    : charactername(n), characterrole(r), nationality(nat), isculprit(false) {
+}
 
 Character::~Character() {}
 string Character::getName() const { return charactername; }
@@ -20,7 +48,8 @@ void Character::setIsCulprit(bool value) { isculprit = value; }
 // Victim constructor and interrogation eligibility check
 Victim::Victim(const string& n, const string& nat, char letter, int pos)
     : Character(n, "Business Owner", nat), cluerowchar(Word2),
-    lettercluechar(letter), boardposchar(pos), interviewed(false) {}
+    lettercluechar(letter), boardposchar(pos), interviewed(false) {
+}
 
 void Victim::display() const {
     cout << charactername << " (" << characterrole << ") - " << nationality << " [Victim]" << endl;
@@ -31,9 +60,34 @@ Clue Victim::getClue() const { return Clue(lettercluechar, boardposchar, cluerow
 bool Victim::hasInterviewed() const { return interviewed; }
 void Victim::setInterviewed(bool value) { interviewed = value; }
 
-// Detective constructor and status management
+// Detective constructor, Rule of Three, and status management
 Detective::Detective(const string& n, int c)
-    : Character(n, "Detective", "Malay"), credibility(c), turns(0) {}
+    : Character(n, "Detective", "Malay"), credibility(c), turns(0), rack(new TileRack()) {
+}
+
+Detective::Detective(const Detective& other)
+    : Character(other.charactername, other.characterrole, other.nationality),
+    credibility(other.credibility), turns(other.turns), rack(new TileRack(*other.rack)) {
+}
+
+Detective& Detective::operator=(const Detective& other) {
+    if (this != &other) {
+        charactername = other.charactername;
+        characterrole = other.characterrole;
+        nationality = other.nationality;
+        isculprit = other.isculprit;
+        credibility = other.credibility;
+        turns = other.turns;
+        TileRack* temprack = new TileRack(*other.rack);
+        delete rack;
+        rack = temprack;
+    }
+    return *this;
+}
+
+Detective::~Detective() { delete rack; }
+void Detective::collectTile(const Tile& tile) { rack->add(tile); }
+TileRack& Detective::getRack() { return *rack; }
 
 void Detective::display() const {
     cout << charactername << " | Credibility: " << credibility << " | Turns used: " << turns << endl;
@@ -51,7 +105,8 @@ void Detective::changeCredibility(int amount) {
 // Suspect base constructor and clue retrieval
 Suspect::Suspect(const string& n, const string& r, const string& nat, char letter, int pos)
     : Character(n, r, nat), cluerowchar(Word2),
-    lettercluechar(letter), boardposchar(pos), interviewed(false) {}
+    lettercluechar(letter), boardposchar(pos), interviewed(false) {
+}
 
 void Suspect::display() const {
     cout << charactername << " (" << characterrole << ") - " << nationality << endl;
@@ -63,45 +118,172 @@ void Suspect::setInterviewed(bool value) { interviewed = value; }
 
 // Intermediate virtual inheritance classes
 BusinessRelations::BusinessRelations(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 HouseHelp::HouseHelp(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 CloseRelations::CloseRelations(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 // Derived Suspect Roles
 Partner::Partner(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Partner", nat, l, p), BusinessRelations(n, "Partner", nat, l, p) {}
+    : Suspect(n, "Partner", nat, l, p), BusinessRelations(n, "Partner", nat, l, p) {
+}
 void Partner::display() const { Suspect::display(); }
 bool Partner::canInterview(int c) const { return c >= 50; }
 
 PA::PA(const string& n, const string& nat, char l, int p)
     : Suspect(n, "PA", nat, l, p),
-    BusinessRelations(n, "PA", nat, l, p), CloseRelations(n, "PA", nat, l, p) {}
+    BusinessRelations(n, "PA", nat, l, p), CloseRelations(n, "PA", nat, l, p) {
+}
 void PA::display() const { Suspect::display(); }
 bool PA::canInterview(int c) const { return c >= 35; }
 
 Cook::Cook(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Cook", nat, l, p), HouseHelp(n, "Cook", nat, l, p) {}
+    : Suspect(n, "Cook", nat, l, p), HouseHelp(n, "Cook", nat, l, p) {
+}
 void Cook::display() const { Suspect::display(); }
 bool Cook::canInterview(int) const { return true; }
 
 Guard::Guard(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Guard", nat, l, p), HouseHelp(n, "Guard", nat, l, p) {}
+    : Suspect(n, "Guard", nat, l, p), HouseHelp(n, "Guard", nat, l, p) {
+}
 void Guard::display() const { Suspect::display(); }
 bool Guard::canInterview(int) const { return true; }
 
 Servant::Servant(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Servant", nat, l, p), HouseHelp(n, "Servant", nat, l, p) {}
+    : Suspect(n, "Servant", nat, l, p), HouseHelp(n, "Servant", nat, l, p) {
+}
 void Servant::display() const { Suspect::display(); }
 bool Servant::canInterview(int) const { return true; }
 
 Child::Child(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Child", nat, l, p), CloseRelations(n, "Child", nat, l, p), age(17), panicked(true) {}
+    : Suspect(n, "Child", nat, l, p), CloseRelations(n, "Child", nat, l, p), age(17), panicked(true) {
+}
 void Child::display() const {
     Suspect::display();
     cout << "Age: " << age << " | Panicked: " << (panicked ? "Yes" : "No") << endl;
 }
 bool Child::canInterview(int c) const { return c >= 75; }
+
+// TileRack methods
+void TileRack::add(const Tile& tile) {
+    if (tiles.size() < 16) tiles.add(tile);
+}
+
+Tile TileRack::removeLast() {
+    if (tiles.empty()) return Tile();
+    Tile result = tiles[tiles.size() - 1];
+    DynamicArray<Tile> temp;
+    for (int i = 0; i < tiles.size() - 1; ++i) temp.add(tiles[i]);
+    tiles = temp;
+    return result;
+}
+
+int TileRack::size() const { return tiles.size(); }
+bool TileRack::empty() const { return tiles.empty(); }
+
+void TileRack::display() const {
+    if (tiles.empty()) { cout << "(empty)"; return; }
+    for (int i = 0; i < tiles.size(); ++i) {
+        cout << (tiles[i].filled ? tiles[i].tileletter : '_') << ' ';
+    }
+}
+
+// Cottage methods
+Cottage::Cottage() {
+    loccache.add(Location("Bedroom 1"));
+    loccache.add(Location("Bedroom 2"));
+    loccache.add(Location("Study Room"));
+    loccache.add(Location("Garden"));
+    loccache.add(Location("Kitchen"));
+    loccache.add(Location("Dining Room"));
+    loccache.add(Location("Living Room"));
+}
+
+Cottage::Cottage(const Cottage& other) : loccache(other.loccache) {}
+Cottage& Cottage::operator=(const Cottage& other) {
+    if (this != &other) loccache = other.loccache;
+    return *this;
+}
+Cottage::~Cottage() {}
+int Cottage::getLocationCount() const { return loccache.size(); }
+Location& Cottage::getLocation(int i) { return loccache[i]; }
+const Location& Cottage::getLocation(int i) const { return loccache[i]; }
+bool Cottage::isSearched(int i) const { return loccache[i].locsearchflag; }
+void Cottage::display() const {
+    for (int i = 0; i < loccache.size(); ++i) {
+        cout << i + 1 << ". " << loccache[i].locname << " - "
+            << (loccache[i].locsearchflag ? "Searched" : "NOT Searched") << endl;
+    }
+}
+
+// Scrabble board methods
+Scrabble::Scrabble() {
+    for (int i = 0; i < 7; ++i) wordone.add(Tile());
+    for (int j = 0; j < 8; ++j) wordtwo.add(Tile());
+}
+
+Scrabble::Scrabble(const Scrabble& other)
+    : wordone(other.wordone), wordtwo(other.wordtwo), targetone(other.targetone), targettwo(other.targettwo) {
+}
+
+Scrabble& Scrabble::operator=(const Scrabble& other) {
+    if (this != &other) {
+        wordone = other.wordone;
+        wordtwo = other.wordtwo;
+        targetone = other.targetone;
+        targettwo = other.targettwo;
+    }
+    return *this;
+}
+
+Scrabble::~Scrabble() {}
+
+void Scrabble::setTargetWords(const string& first, const string& second) {
+    targetone = first;
+    targettwo = second;
+}
+
+void Scrabble::clear() {
+    wordone.clear();
+    wordtwo.clear();
+    for (int i = 0; i < 7; ++i) wordone.add(Tile());
+    for (int j = 0; j < 8; ++j) wordtwo.add(Tile());
+}
+
+void Scrabble::place(const Clue& clue) {
+    DynamicArray<Tile>& row = (clue.cluerow == Word1) ? wordone : wordtwo;
+    if (clue.clueposition >= 1 && clue.clueposition <= row.size()) {
+        row[clue.clueposition - 1] = Tile(clue.clueletter, true);
+    }
+}
+
+bool Scrabble::isFull(WordRow row) const {
+    const DynamicArray<Tile>& cells = (row == Word1) ? wordone : wordtwo;
+    for (int i = 0; i < cells.size(); ++i) if (!cells[i].filled) return false;
+    return true;
+}
+
+string Scrabble::getWord(WordRow row) const {
+    const DynamicArray<Tile>& cells = (row == Word1) ? wordone : wordtwo;
+    string result;
+    for (int i = 0; i < cells.size(); ++i) result += cells[i].tileletter;
+    return result;
+}
+
+string Scrabble::getTargetWord(WordRow row) const {
+    return (row == Word1) ? targetone : targettwo;
+}
+
+void Scrabble::display() const {
+    cout << "Word 1: ";
+    for (int i = 0; i < wordone.size(); ++i) cout << '[' << (wordone[i].filled ? wordone[i].tileletter : '_') << "] ";
+    cout << "\nWord 2: ";
+    for (int j = 0; j < wordtwo.size(); ++j) cout << '[' << (wordtwo[j].filled ? wordtwo[j].tileletter : '_') << "] ";
+    cout << endl;
+}
