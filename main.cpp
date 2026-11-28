@@ -1,25 +1,28 @@
 #include "heist.h"
 using namespace std;
 
-// Phase 2 Test: Cottage, Scrabble, and TileRack functionality
+// Phase 3 Test: Overloaded stream and rack + operators
 int main() {
-    switchSection("color 0B");
-    Cottage cottage;
-    Scrabble board;
-    Detective player("Agent_Halim", 100);
+    try {
+        switchSection("color 0A");
+        TileRack rack1, rack2;
+        rack1.add(Tile('P', true));
+        rack1.add(Tile('H', true));
+        rack2.add(Tile('P', true));
+        rack2.add(Tile('Y', true));
 
-    cout << "--- COTTAGE LOCATIONS ---\n";
-    cottage.display();
+        TileRack combined = rack1 + rack2;
+        cout << "Combined Clue Racks: ";
+        combined.display();
+        cout << endl;
 
-    board.place(Clue('A', 1, Word1));
-    player.collectTile(Tile('A', true));
-
-    cout << "\n--- SCRABBLE BOARD & RACK ---\n";
-    board.display();
-    cout << "Rack: ";
-    player.getRack().display();
-    cout << endl;
-
+        Scrabble board;
+        board.place(Clue('P', 1, Word1));
+        cout << board << endl;
+    }
+    catch (const GameException& error) {
+        cout << error.getMessage() << endl;
+    }
     system("pause");
     return 0;
 }
