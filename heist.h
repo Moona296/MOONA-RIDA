@@ -24,10 +24,9 @@ enum MenuChoice { NewGame = 1, ViewLeaderScoreBoard, About, Rules, ExitGame };
 struct Tile {
     char tileletter;
     bool filled;
-    friend ostream& operator<<(ostream&, const Tile&);
-    friend istream& operator>>(istream&, Tile&);
     Tile(char letter = ' ', bool state = false)
-        : tileletter(letter), filled(state) {}
+        : tileletter(letter), filled(state) {
+    }
 };
 
 // Struct utilized as a carrier to pass clue letters and positions
@@ -36,7 +35,8 @@ struct Clue {
     int clueposition;
     WordRow cluerow;
     Clue(char letter = ' ', int position = 0, WordRow row = Word1)
-        : clueletter(letter), clueposition(position), cluerow(row) {}
+        : clueletter(letter), clueposition(position), cluerow(row) {
+    }
 };
 
 // Struct utilized to store cottage location details
@@ -46,12 +46,11 @@ struct Location {
     int boardposloc;
     WordRow locrow;
     bool locsearchflag;
-    friend ostream& operator<<(ostream&, const Location&);
-    friend istream& operator>>(istream&, Location&);
     Location(string name = "", char letter = ' ', int pos = 0,
         WordRow row = Word1, bool searched = false)
         : locname(name), letterclueloc(letter), boardposloc(pos),
-        locrow(row), locsearchflag(searched) {}
+        locrow(row), locsearchflag(searched) {
+    }
 };
 
 // Class Begin: Generic Template DynamicArray for DMA management
@@ -123,7 +122,7 @@ public:
     }
 };
 
-// Class Begin: Abstract Base Class Character with friend operators and friend class
+// Class Begin: Abstract Base Class Character
 class Character {
 protected:
     string charactername, characterrole, nationality;
@@ -137,9 +136,6 @@ public:
     string getNationality() const;
     bool getIsCulprit() const;
     void setIsCulprit(bool);
-    friend ostream& operator<<(ostream&, const Character&);
-    friend istream& operator>>(istream&, Character&);
-    friend class GameEngine;
 };
 
 // Class Begin: Victim Class derived from Character
@@ -254,7 +250,7 @@ public:
     bool canInterview(int) const;
 };
 
-// Class Begin: TileRack Class with overloaded + operator
+// Class Begin: TileRack Class for storing collected letter tiles
 class TileRack {
     DynamicArray<Tile> tiles;
 public:
@@ -263,7 +259,6 @@ public:
     int size() const;
     bool empty() const;
     void display() const;
-    TileRack operator+(const TileRack&) const;
 };
 
 // Class Begin: Cottage Class managing 7 locations
@@ -281,7 +276,7 @@ public:
     void display() const;
 };
 
-// Class Begin: Scrabble Class with friend stream operators
+// Class Begin: Scrabble Class managing jagged word rows
 class Scrabble {
     DynamicArray<Tile> wordone, wordtwo;
     string targetone, targettwo;
@@ -297,8 +292,6 @@ public:
     string getWord(WordRow) const;
     string getTargetWord(WordRow) const;
     void display() const;
-    friend ostream& operator<<(ostream&, const Scrabble&);
-    friend istream& operator>>(istream&, Scrabble&);
 };
 
 // Class Begin: LeaderScoreBoard Class for persistent score tracking
@@ -318,13 +311,6 @@ public:
     static void readRules(int&, int&, int&, int&);
 };
 
-// Overloaded comparison and stream operators
-bool operator==(const Clue&, const Clue&);
-bool operator!=(const Clue&, const Clue&);
-ostream& operator<<(ostream&, const Tile&);
-istream& operator>>(istream&, Tile&);
-ostream& operator<<(ostream&, const Location&);
-istream& operator>>(istream&, Location&);
 void switchSection(const char* colorCmd);
 int stringToInt(const string&);
 char toUpperChar(char);

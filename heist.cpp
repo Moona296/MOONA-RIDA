@@ -42,7 +42,8 @@ char toUpperChar(char ch) {
 
 // Initializes base character attributes
 Character::Character(const string& n, const string& r, const string& nat)
-    : charactername(n), characterrole(r), nationality(nat), isculprit(false) {}
+    : charactername(n), characterrole(r), nationality(nat), isculprit(false) {
+}
 
 Character::~Character() {}
 string Character::getName() const { return charactername; }
@@ -51,23 +52,16 @@ string Character::getNationality() const { return nationality; }
 bool Character::getIsCulprit() const { return isculprit; }
 void Character::setIsCulprit(bool value) { isculprit = value; }
 
-// Overloaded stream operators for Character
-ostream& operator<<(ostream& out, const Character& c) {
-    out << c.charactername << " (" << c.characterrole << ") - " << c.nationality;
-    return out;
-}
-
-istream& operator>>(istream& in, Character& c) {
-    in >> c.charactername >> c.characterrole >> c.nationality;
-    return in;
-}
-
 // Victim constructor and interrogation eligibility check
 Victim::Victim(const string& n, const string& nat, char letter, int pos)
     : Character(n, "Business Owner", nat), cluerowchar(Word2),
-    lettercluechar(letter), boardposchar(pos), interviewed(false) {}
+    lettercluechar(letter), boardposchar(pos), interviewed(false) {
+}
 
-void Victim::display() const { cout << *this << " [Business Owner]" << endl; }
+void Victim::display() const {
+    cout << charactername << " (" << characterrole << ") - " << nationality << " [Victim]" << endl;
+}
+
 bool Victim::canInterview(int credibility) const { return credibility >= 80; }
 Clue Victim::getClue() const { return Clue(lettercluechar, boardposchar, cluerowchar); }
 bool Victim::hasInterviewed() const { return interviewed; }
@@ -75,11 +69,13 @@ void Victim::setInterviewed(bool value) { interviewed = value; }
 
 // Detective constructor, Rule of Three, and status management
 Detective::Detective(const string& n, int c)
-    : Character(n, "Detective", "Malay"), credibility(c), turns(0), rack(new TileRack()) {}
+    : Character(n, "Detective", "Malay"), credibility(c), turns(0), rack(new TileRack()) {
+}
 
 Detective::Detective(const Detective& other)
     : Character(other.charactername, other.characterrole, other.nationality),
-    credibility(other.credibility), turns(other.turns), rack(new TileRack(*other.rack)) {}
+    credibility(other.credibility), turns(other.turns), rack(new TileRack(*other.rack)) {
+}
 
 Detective& Detective::operator=(const Detective& other) {
     if (this != &other) {
@@ -116,59 +112,72 @@ void Detective::changeCredibility(int amount) {
 // Suspect base constructor and clue retrieval
 Suspect::Suspect(const string& n, const string& r, const string& nat, char letter, int pos)
     : Character(n, r, nat), cluerowchar(Word2),
-    lettercluechar(letter), boardposchar(pos), interviewed(false) {}
+    lettercluechar(letter), boardposchar(pos), interviewed(false) {
+}
 
-void Suspect::display() const { cout << *this << endl; }
+void Suspect::display() const {
+    cout << charactername << " (" << characterrole << ") - " << nationality << endl;
+}
+
 Clue Suspect::getClue() const { return Clue(lettercluechar, boardposchar, cluerowchar); }
 bool Suspect::hasInterviewed() const { return interviewed; }
 void Suspect::setInterviewed(bool value) { interviewed = value; }
 
 // Intermediate virtual inheritance classes
 BusinessRelations::BusinessRelations(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 HouseHelp::HouseHelp(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 CloseRelations::CloseRelations(const string& n, const string& r, const string& nat, char l, int p)
-    : Suspect(n, r, nat, l, p) {}
+    : Suspect(n, r, nat, l, p) {
+}
 
 // Derived Suspect Roles
 Partner::Partner(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Partner", nat, l, p), BusinessRelations(n, "Partner", nat, l, p) {}
+    : Suspect(n, "Partner", nat, l, p), BusinessRelations(n, "Partner", nat, l, p) {
+}
 void Partner::display() const { Suspect::display(); }
 bool Partner::canInterview(int c) const { return c >= 50; }
 
 PA::PA(const string& n, const string& nat, char l, int p)
     : Suspect(n, "PA", nat, l, p),
-    BusinessRelations(n, "PA", nat, l, p), CloseRelations(n, "PA", nat, l, p) {}
+    BusinessRelations(n, "PA", nat, l, p), CloseRelations(n, "PA", nat, l, p) {
+}
 void PA::display() const { Suspect::display(); }
 bool PA::canInterview(int c) const { return c >= 35; }
 
 Cook::Cook(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Cook", nat, l, p), HouseHelp(n, "Cook", nat, l, p) {}
+    : Suspect(n, "Cook", nat, l, p), HouseHelp(n, "Cook", nat, l, p) {
+}
 void Cook::display() const { Suspect::display(); }
 bool Cook::canInterview(int) const { return true; }
 
 Guard::Guard(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Guard", nat, l, p), HouseHelp(n, "Guard", nat, l, p) {}
+    : Suspect(n, "Guard", nat, l, p), HouseHelp(n, "Guard", nat, l, p) {
+}
 void Guard::display() const { Suspect::display(); }
 bool Guard::canInterview(int) const { return true; }
 
 Servant::Servant(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Servant", nat, l, p), HouseHelp(n, "Servant", nat, l, p) {}
+    : Suspect(n, "Servant", nat, l, p), HouseHelp(n, "Servant", nat, l, p) {
+}
 void Servant::display() const { Suspect::display(); }
 bool Servant::canInterview(int) const { return true; }
 
 Child::Child(const string& n, const string& nat, char l, int p)
-    : Suspect(n, "Child", nat, l, p), CloseRelations(n, "Child", nat, l, p), age(17), panicked(true) {}
+    : Suspect(n, "Child", nat, l, p), CloseRelations(n, "Child", nat, l, p), age(17), panicked(true) {
+}
 void Child::display() const {
     Suspect::display();
     cout << "Age: " << age << " | Panicked: " << (panicked ? "Yes" : "No") << endl;
 }
 bool Child::canInterview(int c) const { return c >= 75; }
 
-// TileRack methods and overloaded + operator
+// TileRack methods with exception checks
 void TileRack::add(const Tile& tile) {
     if (tiles.size() >= 16) throw GameException("TileRack is full.");
     tiles.add(tile);
@@ -188,15 +197,9 @@ bool TileRack::empty() const { return tiles.empty(); }
 
 void TileRack::display() const {
     if (tiles.empty()) { cout << "(empty)"; return; }
-    for (int i = 0; i < tiles.size(); ++i) cout << tiles[i] << ' ';
-}
-
-TileRack TileRack::operator+(const TileRack& other) const {
-    TileRack merged;
-    for (int i = 0; i < tiles.size(); ++i) merged.add(tiles[i]);
-    merged.add(Tile(' ', true));
-    for (int j = 0; j < other.tiles.size(); ++j) merged.add(other.tiles[j]);
-    return merged;
+    for (int i = 0; i < tiles.size(); ++i) {
+        cout << (tiles[i].filled ? tiles[i].tileletter : '_') << ' ';
+    }
 }
 
 // Cottage methods
@@ -221,17 +224,21 @@ Location& Cottage::getLocation(int i) { return loccache[i]; }
 const Location& Cottage::getLocation(int i) const { return loccache[i]; }
 bool Cottage::isSearched(int i) const { return loccache[i].locsearchflag; }
 void Cottage::display() const {
-    for (int i = 0; i < loccache.size(); ++i) cout << i + 1 << ". " << loccache[i] << endl;
+    for (int i = 0; i < loccache.size(); ++i) {
+        cout << i + 1 << ". " << loccache[i].locname << " - "
+            << (loccache[i].locsearchflag ? "Searched" : "NOT Searched") << endl;
+    }
 }
 
-// Scrabble board methods
+// Scrabble board methods with exception handling
 Scrabble::Scrabble() {
     for (int i = 0; i < 7; ++i) wordone.add(Tile());
     for (int j = 0; j < 8; ++j) wordtwo.add(Tile());
 }
 
 Scrabble::Scrabble(const Scrabble& other)
-    : wordone(other.wordone), wordtwo(other.wordtwo), targetone(other.targetone), targettwo(other.targettwo) {}
+    : wordone(other.wordone), wordtwo(other.wordtwo), targetone(other.targetone), targettwo(other.targettwo) {
+}
 
 Scrabble& Scrabble::operator=(const Scrabble& other) {
     if (this != &other) {
@@ -284,46 +291,13 @@ string Scrabble::getTargetWord(WordRow row) const {
     return (row == Word1) ? targetone : targettwo;
 }
 
-void Scrabble::display() const { cout << *this << endl; }
-
-// Overloaded stream and comparison operators
-ostream& operator<<(ostream& out, const Tile& tile) {
-    out << (tile.filled ? tile.tileletter : '_');
-    return out;
+void Scrabble::display() const {
+    cout << "Word 1: ";
+    for (int i = 0; i < wordone.size(); ++i) cout << '[' << (wordone[i].filled ? wordone[i].tileletter : '_') << "] ";
+    cout << "\nWord 2: ";
+    for (int j = 0; j < wordtwo.size(); ++j) cout << '[' << (wordtwo[j].filled ? wordtwo[j].tileletter : '_') << "] ";
+    cout << endl;
 }
-
-istream& operator>>(istream& in, Tile& tile) {
-    in >> tile.tileletter;
-    if (in) tile.filled = true;
-    return in;
-}
-
-ostream& operator<<(ostream& out, const Location& loc) {
-    out << loc.locname << " - " << (loc.locsearchflag ? "Searched" : "NOT Searched");
-    return out;
-}
-
-istream& operator>>(istream& in, Location& loc) {
-    getline(in, loc.locname);
-    return in;
-}
-
-ostream& operator<<(ostream& out, const Scrabble& board) {
-    out << "Word 1: ";
-    for (int i = 0; i < board.wordone.size(); ++i) out << '[' << board.wordone[i] << "] ";
-    out << "\nWord 2: ";
-    for (int j = 0; j < board.wordtwo.size(); ++j) out << '[' << board.wordtwo[j] << "] ";
-    return out;
-}
-
-istream& operator>>(istream& in, Scrabble& board) {
-    for (int i = 0; i < board.wordone.size(); ++i) in >> board.wordone[i];
-    for (int j = 0; j < board.wordtwo.size(); ++j) in >> board.wordtwo[j];
-    return in;
-}
-
-bool operator==(const Clue& a, const Clue& b) { return a.clueletter == b.clueletter; }
-bool operator!=(const Clue& a, const Clue& b) { return !(a == b); }
 
 // LeaderScoreBoard file reading and appending methods
 LeaderScoreBoard::LeaderScoreBoard(const string& name) : filename(name) {}
