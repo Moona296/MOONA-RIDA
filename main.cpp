@@ -1,17 +1,16 @@
 #include "heist.h"
 using namespace std;
 
-// Final Main Entry Point for The Locker Heist
+// Phase 4 Test: Singleton GameEngine instance verification
 int main() {
     try {
-        switchSection("color 0D");
-        GameEngine::getInstance()->run();
+        GameEngine* engine = GameEngine::getInstance();
+        if (engine != NULL) {
+            cout << "Singleton GameEngine initialized successfully.\n";
+        }
     }
     catch (const GameException& error) {
         cout << error.getMessage() << endl;
-    }
-    catch (...) {
-        cout << "HEIST ERROR: An unexpected error occurred." << endl;
     }
     system("pause");
     return 0;
