@@ -1,102 +1,37 @@
-🕵️‍♂️ Locker Heist — Object-Oriented Mystery & Word-Deduction Game (C++)
-
-Locker Heist is a console-based detective mystery and word-puzzle game built in C++ using core Object-Oriented Programming (OOP) principles. Step into the shoes of a detective, explore a 7-room cottage, interview suspects while managing your credibility, collect hidden letter clues on a Scrabble-style board, and unmask the culprit before your chances run out!
-
-🎮 Game Overview
-
-A high-profile heist has occurred inside a private cottage. As the lead detective, your mission is to uncover the culprit among 7 possible suspects (Partner, PA, Cook, Guard, Servant, Child, and Victim clues).
-
-Explore the Cottage: Search 7 distinct rooms to uncover hidden clues for Word 1 (7 letters).
-
-Interrogate Suspects: Interview characters to unlock clues for Word 2 (8 letters).
-
-Manage Credibility: Start with 100 credibility. Making wrong turns (-5) or incorrect word guesses (-10) lowers your credibility—if it drops below 80, suspects refuse to cooperate!
-
-Deduce & Accuse: Piece together both secret words on the Scrabble board to identify the true culprit and claim a spot on the leaderboard.
-
-🏗️ OOP Architecture & Design Concepts
-
-This project was engineered from scratch without STL containers like std::vector to demonstrate low-level memory management and clean OOP design:
-
-1. Inheritance & Polymorphism
-
-Abstract Base Class (Character): Defines the core interface (virtual void display() const = 0, getClue(), virtual ~Character()).
-
-Hierarchical Inheritance: Victim, Detective, and Suspect inherit publicly from Character.
-
-Multilevel Inheritance: Partner, PA, Cook, Guard, Servant, and Child inherit from Suspect (Character -> Suspect -> Role).
-
-Exception Inheritance: GameException inherits from std::exception for structured runtime error handling.
-
-2. Design Patterns & Templates
-
-Singleton Pattern (GameEngine): Uses a private constructor, deleted copy semantics, and a static getInstance() method to guarantee a single centralized game controller.
-
-Custom Generic Template (DynamicArray<T>): A dynamic heap-allocated array (new[] / delete[]) with automatic capacity doubling (resize()), bounds checking, and deep-copy support.
-
-3. Class Relationships
-
-Composition (Strong Ownership):
-
-Detective owns a dynamically allocated TileRack* (implements the Rule of Three: Destructor, Copy Constructor, and Copy Assignment Operator with self-assignment protection).
-
-Cottage owns 7 Location objects; Scrabble owns Tile rows (Word1 & Word2).
-
-Aggregation (Weak Ownership):
-
-GameEngine maintains a DynamicArray<Suspect*> storing polymorphic pointers to externally instantiated suspect objects.
-
-Association (Temporary Interaction):
-
-Scrabble::place(const Clue&) temporarily reads Clue structs passed by const reference without owning them.
-
-4. File I/O & Dynamic Scenario Loading
-
-Dynamically parses Characters.txt, locations.txt, and clue.txt using custom delimiter parsing (|).
-
-Randomly selects 1 of 7 culprit profiles per session (srand(time(0))) and safely cleans up prior game state via clearGameObjects() to prevent memory leaks.
-
-📂 Project Structure
-
-Locker-Heist/
-├── heist.h              # Class declarations, templates, structs, and OOP hierarchy
-├── heist.cpp            # Member function definitions, file parsing, and game loop
-├── main.cpp             # Entry point & RNG seeding
-├── Characters.txt       # Character names, roles, Word 2 positions & profile letters
-├── locations.txt        # Cottage room names, Word 1 positions & profile letters
-├── clue.txt             # 7 culprit profiles with target Word 1 & Word 2 solutions
-├── rules.txt            # In-game rules & instructions
-├── about.txt            # Story background & credits
-├── scoreBoard.txt       # Persistent high-score leaderboard
-└── README.md            # Project documentation
-
-
-⚙️ How to Compile & Run
-
-Prerequisites
-
-A C++ compiler supporting C++11 or higher (g++, MinGW, MSVC, or Clang).
-
-Windows OS recommended (uses system("cls") and system("color") for console styling).
-
-Compilation (Using g++)
-
-g++ main.cpp heist.cpp -o LockerHeist
-./LockerHeist
-
-
-Important: Make sure all .txt data files (Characters.txt, locations.txt, clue.txt, rules.txt, about.txt, scoreBoard.txt) are located in the same working directory as the compiled executable.
-
-🚀 Future Improvements
-
-Save & Resume State: Serialize active game progress (searched rooms, board tiles, credibility) so players can resume interrupted sessions.
-
-Procedural Puzzle Generation: Expand beyond 7 static profiles by dynamically generating culprit word combinations.
-
-Graphical User Interface (GUI): Port the console interface to SFML or Qt for interactive room exploration and drag-and-drop Scrabble tiles.
-
-👥 Contributors
-
-Maimoona — Core OOP Architecture, Character Hierarchy, DynamicArray<T> Template, Cottage & Scrabble Boards, GameEngine Singleton & Dynamic File Loading (loadData).
-
-Rida — Suspect Subclasses, TileRack, GameFileManager, LeaderScoreBoard, Console UI & Gameplay Mechanics.
+🕵️‍♂️ LOCKER HEISTAn Object-Oriented Detective Mystery & Word-Deduction Engine in C++Search a 7-room cottage, interrogate suspects, protect your credibility, and piece together hidden letter clues on a Scrabble-style deduction board to unmask the culprit.📖 About The ProjectLocker Heist is a console-based detective strategy game built entirely in C++ without relying on high-level STL containers (such as std::vector or std::sstream). Every data structure, file parser, and memory lifecycle is engineered from scratch to showcase real-world Object-Oriented Programming (OOP) principles.🎯 Core Gameplay LoopExplore the Cottage: Search 7 distinct rooms to uncover hidden letter clues for Word 1 (7 letters).Interrogate Characters: Interview the victim and suspects to unlock letter clues for Word 2 (8 letters).Protect Your Credibility: Start with 100 Credibility. Wrong moves (-5) and false word guesses (-10) lower your standing—drop below 80, and witnesses refuse to talk!Deduce & Accuse: Place collected letters onto the 2-row Scrabble board, deduce both secret words, and accuse the culprit to record your score on the persistent leaderboard.🏛️ Software Architecture & OOP Design                        ┌──────────────────────┐
+                        │     GameEngine       │  ◄── Singleton Pattern
+                        │    (Controller)      │
+                        └──────────┬───────────┘
+                                   │
+          ┌────────────────────────┼────────────────────────┐
+          ▼                        ▼                        ▼
+┌───────────────────┐    ┌───────────────────┐    ┌───────────────────┐
+│     Character     │    │      Cottage      │    │     Scrabble      │
+│  (Abstract Base)  │    │  (7 Room Cache)   │    │  (2-Row Board)    │
+└─────────┬─────────┘    └─────────┬─────────┘    └─────────┬─────────┘
+          │                        │                        │
+   ┌──────┼──────┐                 ▼                        ▼
+   ▼      ▼      ▼        ┌─────────────────┐      ┌─────────────────┐
+Victim Detective Suspect  │ DynamicArray<T> │      │ DynamicArray<T> │
+                 │        │   (Location)    │      │     (Tile)      │
+                 ▼        └─────────────────┘      └─────────────────┘
+      ┌──────────┴──────────┐
+      ▼                     ▼
+  Partner, PA,         Guard, Servant,
+     Cook                   Child
+Key Technical HighlightsOOP PrincipleImplementation in Locker HeistAbstractionCharacter defines pure virtual interfaces (virtual void display() const = 0) and a virtual ~Character() destructor for safe polymorphic cleanup.InheritanceHierarchical (Character $\rightarrow$ Victim, Detective, Suspect), Multilevel (Character $\rightarrow$ Suspect $\rightarrow$ Cook / Partner / PA / Guard / Servant / Child), and Single (std::exception $\rightarrow$ GameException).PolymorphismGameEngine manages all suspects uniformly through DynamicArray<Suspect*> base pointers, dispatching role-specific behavior at runtime.Design PatternsSingleton Pattern on GameEngine (private constructor, deleted copy operations, static getInstance()) ensures a single centralized game state.Custom TemplatesDynamicArray<T> replaces std::vector with manual heap allocation (new[] / delete[]), automatic capacity doubling (resize()), and bounds checking.Memory SafetyDetective implements the Rule of Three (Destructor, Deep-Copy Constructor, Copy Assignment with self-assignment guard) for its TileRack* pointer.RelationshipsComposition (Detective $\rightarrow$ TileRack, Cottage $\rightarrow$ Location), Aggregation (GameEngine $\rightarrow$ Suspect*), and Association (Scrabble::place(const Clue&)).📁 Repository StructureLocker-Heist/
+├── 📄 heist.h              # Class hierarchy, DynamicArray<T> template & structs
+├── 📄 heist.cpp            # Core logic, custom file parsers & game loop
+├── 📄 main.cpp             # Program entry point & RNG initialization
+├── 🗂️ Characters.txt       # Suspect/Victim profiles, Word 2 indices & clues
+├── 🗂️ locations.txt        # 7 Cottage rooms, Word 1 indices & profile letters
+├── 🗂️ clue.txt             # 7 culprit scenarios with target Word 1 & Word 2
+├── 🗂️ rules.txt            # In-game rules and instructions
+├── 🗂️ about.txt            # Storyline and game background
+├── 🗂️ scoreBoard.txt       # Persistent high-score storage
+└── 📘 README.md            # Project documentation
+🚀 Getting StartedPrerequisitesA C++ compiler supporting C++11 or later (g++, MinGW, Clang, or MSVC).Windows OS is recommended for native console styling (system("cls") and system("color")).Build & RunClone the repository:git clone https://github.com/your-username/Locker-Heist.git
+cd Locker-Heist
+Compile the source files:g++ main.cpp heist.cpp -o LockerHeist
+Run the executable (ensure all .txt files are in the same directory):./LockerHeist
+🔮 Future EnhancementsSave & Resume System: Serialize mid-game state (searched rooms, board tiles, credibility) to allow resuming sessions.Procedural Scenario Engine: Dynamically generate puzzle combinations beyond the 7 pre-configured profiles.Graphical Interface: Migrate from console I/O to SFML or Qt with interactive room navigation and drag-and-drop tiles.👥 Authors & ContributionsContributorRole & ResponsibilitiesMaimoonaSystem Architecture, Character Hierarchy, DynamicArray<T> Template, Cottage & Scrabble Boards, GameEngine Singleton & File Parsing (loadData).RidaSuspect Derived Roles, TileRack, GameFileManager, LeaderScoreBoard, Console UI & Core Gameplay Mechanics.
